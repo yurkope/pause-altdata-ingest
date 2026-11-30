@@ -1,5 +1,9 @@
 name: Independent investment return QA
 on:
+  push:
+    branches: [vibe-lda-ingestion]
+    paths:
+      - .github/workflows/independent-investment-return-qa.yml
   workflow_run:
     workflows: ["Contemporaneous lobbying universe backtest"]
     types: [completed]
@@ -11,7 +15,7 @@ on:
         default: "46459282695"
 jobs:
   verify:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -24,7 +28,7 @@ jobs:
           name: contemporaneous-lobbying-universe-2023-2024
           path: /tmp/universe
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          run-id: ${{ github.event_name == 'workflow_dispatch' && inputs.source_run_id || github.event.workflow_run.id }}
+          run-id: ${{ github.event_name == 'push' && '46459282695' || (github.event_name == 'workflow_dispatch' && inputs.source_run_id || github.event.workflow_run.id) }}
       - name: Independently recompute and gate result
         run: |
           set -euo pipefail
