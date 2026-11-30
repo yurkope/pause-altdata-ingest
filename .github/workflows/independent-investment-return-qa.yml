@@ -1,0 +1,59 @@
+name: Independent investment return QA
+on:
+  workflow_run:
+    workflows: ["Contemporaneous lobbying universe backtest"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "Completed contemporaneous universe workflow run"
+        required: true
+        default: "46459282695"
+jobs:
+  verify:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install pandas numpy scipy
+      - uses: actions/download-artifact@v4
+        with:
+          name: contemporaneous-lobbying-universe-2023-2024
+          path: /tmp/universe
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ github.event_name == 'workflow_dispatch' && inputs.source_run_id || github.event.workflow_run.id }}
+      - name: Independently recompute and gate result
+        run: |
+          set -euo pipefail
+          python - <<'PY' | tee /tmp/qa_result.txt
+          import pandas as pd, numpy as np
+          from scipy.stats import ttest_1samp
+          p='/tmp/universe/contemporaneous_universe_result.csv'
+          d=pd.read_csv(p)
+          assert len(d)>0,'empty investment return file'
+          assert set(['year','quarter','ticker','return','spy_return','excess']).issubset(d.columns)
+          assert not d.duplicated(['year','quarter','ticker']).any(),'duplicate ticker-quarter'
+          assert d[['return','spy_return','excess']].notna().all().all(),'missing returns'
+          assert np.allclose(d['excess'],d['return']-d['spy_return'],rtol=0,atol=1e-10),'excess calculation'
+          assert set(d['year']).issubset({2023,2024}),'unexpected years'
+          assert set(d['quarter']).issubset({2,3,4}),'unexpected signal quarter'
+          q=d.groupby(['year','quarter']).excess.agg(['mean','count'])
+          assert len(q)==6,'incomplete quarters'
+          t=ttest_1samp(q['mean'],0)
+          print('VALIDATED_SECURITY_QUARTERS',len(d))
+          print('UNIQUE_TICKERS',d.ticker.nunique())
+          print('QUARTER_EQUAL_WEIGHT_EXCESS',q['mean'].mean())
+          print('QUARTER_T_PVALUE',t.pvalue)
+          print('QUARTERS')
+          print(q.to_string())
+          assert np.isfinite(q['mean'].mean()) and np.isfinite(t.pvalue)
+          PY
+          test -s /tmp/qa_result.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: independently-verified-investment-return
+          path: /tmp/qa_result.txt
+          retention-days: 30
