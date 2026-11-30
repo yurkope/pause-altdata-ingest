@@ -54,3 +54,21 @@ Run 44162508293 succeeded:
 5. Re-run strict universe only after the identity rule is frozen.
 6. Decompose curated-map vs contemporaneous membership to determine why the original +6.18% disappears.
 7. Do not alter signal threshold, horizon, Quant weights or policy mappings to improve results.
+
+
+## November 30 fail-closed QA correction
+
+The high-precision run 45474672496 was **not valid** despite a green GitHub Actions conclusion. Its script contained literal `\\n` characters, raising `SyntaxError`. The workflow used `python ... | tee ...` without `set -o pipefail`, which masked the Python failure. No high-precision return result was produced. This run must never be cited as an investment success.
+
+Fixes: script syntax corrected in 09f5692296376f9bff188142aeb57c8aabfde228; workflow pipefail and nonempty output checks in a405c9420142c7f3420d58478eecc3542173fc23. Rerun 46459282695 launched. An independent artifact return recomputation workflow was added in 7dcc67ceae59941c7238155c9db7956c503e03f4.
+
+## Remaining methodological blockers (do not label investment QA complete)
+
+1. LDA quarter data may be reported after the quarter-end+20 entry date. Exporter currently selects by filing year and quarter but does not check original publication/receipt timestamp. This is a potential look-ahead violation. Need a source-backed filing availability cutoff.
+2. Current SEC `company_tickers.json` is not a point-in-time security master and omits delisted companies. High-precision normalization cannot repair this survivorship bias.
+3. The deterministic policy evidence uses a frozen later-created model. Outcome-blind reconstruction is not the same as a historically deployed model.
+4. The 2022 comparability test supports similarity of rankings, but it does not itself establish 2022 investment alpha.
+5. Decompose original curated 56-stock policy map against contemporaneous exposures on the same six quarters. Do not attribute the gap to hindsight until the matched-vs-unmatched and policy effects are measured.
+6. All valid reruns must independently reproduce quarter-equal-weight excess from raw security-quarter returns, enforce no duplicate security-quarter, six quarters, and fail on missing or nonfinite outputs.
+
+Current investment decision: **not validated for capital deployment**.
