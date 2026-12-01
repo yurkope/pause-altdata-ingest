@@ -60,6 +60,11 @@ jobs:
         run: |
           DATABASE_URL=postgresql://quant:quant@localhost:5432/q23 python signals/export_historical_client_policy_exposure.py --year 2023 --bill-evidence /tmp/q23/historical_bill_policy_evidence_2023.csv --output /tmp/exposure_2023.csv
           DATABASE_URL=postgresql://quant:quant@localhost:5432/q24 python signals/export_historical_client_policy_exposure.py --year 2024 --bill-evidence /tmp/q24/historical_bill_policy_evidence_2024.csv --output /tmp/exposure_2024.csv
+      - name: Export filing-date eligible exposure sensitivity
+        run: |
+          set -euo pipefail
+          DATABASE_URL=postgresql://quant:quant@localhost:5432/q23 python signals/export_historical_client_policy_exposure.py --year 2023 --bill-evidence /tmp/q23/historical_bill_policy_evidence_2023.csv --asof-entry --output /tmp/exposure_pit_2023.csv
+          DATABASE_URL=postgresql://quant:quant@localhost:5432/q24 python signals/export_historical_client_policy_exposure.py --year 2024 --bill-evidence /tmp/q24/historical_bill_policy_evidence_2024.csv --asof-entry --output /tmp/exposure_pit_2024.csv
       - name: Freeze deterministic SEC identity source
         run: |
           curl -fL -A 'Quant research contact research@example.com' https://www.sec.gov/files/company_tickers.json -o /tmp/sec_company_tickers.json
@@ -75,6 +80,12 @@ jobs:
           python signals/backtest_contemporaneous_lobbying_universe.py --exposure /tmp/exposure_2023.csv --exposure /tmp/exposure_2024.csv --scores /tmp/q23/historical_quant_pressure_2023.csv --scores /tmp/q24/historical_quant_pressure_2024.csv --sec /tmp/sec_company_tickers.json --out /tmp/contemporaneous_universe_result.csv | tee /tmp/contemporaneous_universe.log
           test -s /tmp/contemporaneous_universe_result.csv
           grep -q mean_90d_excess /tmp/contemporaneous_universe.log
+      - name: Filing-date eligible company-exposure sensitivity
+        run: |
+          set -euo pipefail
+          python signals/backtest_contemporaneous_lobbying_universe.py --exposure /tmp/exposure_pit_2023.csv --exposure /tmp/exposure_pit_2024.csv --scores /tmp/q23/historical_quant_pressure_2023.csv --scores /tmp/q24/historical_quant_pressure_2024.csv --sec /tmp/sec_company_tickers.json --out /tmp/pit_exposure_sensitivity_result.csv | tee /tmp/pit_exposure_sensitivity.log
+          test -s /tmp/pit_exposure_sensitivity_result.csv
+          grep -q mean_90d_excess /tmp/pit_exposure_sensitivity.log
       - name: Decompose policy and company universe membership
         run: |
           set -euo pipefail
@@ -90,6 +101,10 @@ jobs:
             /tmp/filing_availability_2023.csv
             /tmp/filing_availability_2024.csv
             /tmp/universe_decomposition.csv
+            /tmp/exposure_pit_2023.csv
+            /tmp/exposure_pit_2024.csv
+            /tmp/pit_exposure_sensitivity_result.csv
+            /tmp/pit_exposure_sensitivity.log
           retention-days: 30
 # rerun after year alias fix
 # rerun frozen high-precision identity rule
