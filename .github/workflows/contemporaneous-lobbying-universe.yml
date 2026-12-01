@@ -95,6 +95,11 @@ jobs:
           done
           python signals/backtest_contemporaneous_lobbying_universe.py --policy-map signals/congress_trade_policy_exposure_map_v1.csv --universe evidence --exposure /tmp/exposure_pit_2023.csv --exposure /tmp/exposure_pit_2024.csv --scores /tmp/q23/historical_quant_pressure_2023.csv --scores /tmp/q24/historical_quant_pressure_2024.csv --sec /tmp/sec_company_tickers.json --out /tmp/controlled_evidence_asof.csv | tee /tmp/controlled_evidence_asof.log
           test -s /tmp/controlled_evidence_asof.csv
+      - name: Attribute curated-versus-evidence return gap
+        run: |
+          set -euo pipefail
+          python signals/audit_controlled_universe_returns.py --curated /tmp/controlled_curated.csv --evidence /tmp/controlled_evidence.csv --asof /tmp/controlled_evidence_asof.csv --out /tmp/controlled_return_attribution.csv | tee /tmp/controlled_return_attribution.log
+          test -s /tmp/controlled_return_attribution.csv
       - name: Decompose policy and company universe membership
         run: |
           set -euo pipefail
@@ -120,6 +125,8 @@ jobs:
             /tmp/controlled_evidence.log
             /tmp/controlled_evidence_asof.csv
             /tmp/controlled_evidence_asof.log
+            /tmp/controlled_return_attribution.csv
+            /tmp/controlled_return_attribution.log
           retention-days: 30
 # rerun after year alias fix
 # rerun frozen high-precision identity rule
