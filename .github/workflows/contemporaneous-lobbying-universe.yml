@@ -64,12 +64,21 @@ jobs:
         run: |
           curl -fL -A 'Quant research contact research@example.com' https://www.sec.gov/files/company_tickers.json -o /tmp/sec_company_tickers.json
           test -s /tmp/sec_company_tickers.json
+      - name: Audit historical filing availability
+        run: |
+          set -euo pipefail
+          DATABASE_URL=postgresql://quant:quant@localhost:5432/q23 python signals/audit_historical_filing_availability.py --year 2023 --output /tmp/filing_availability_2023.csv
+          DATABASE_URL=postgresql://quant:quant@localhost:5432/q24 python signals/audit_historical_filing_availability.py --year 2024 --output /tmp/filing_availability_2024.csv
       - name: Run contemporaneous-universe test
         run: |
           set -o pipefail
           python signals/backtest_contemporaneous_lobbying_universe.py --exposure /tmp/exposure_2023.csv --exposure /tmp/exposure_2024.csv --scores /tmp/q23/historical_quant_pressure_2023.csv --scores /tmp/q24/historical_quant_pressure_2024.csv --sec /tmp/sec_company_tickers.json --out /tmp/contemporaneous_universe_result.csv | tee /tmp/contemporaneous_universe.log
           test -s /tmp/contemporaneous_universe_result.csv
           grep -q mean_90d_excess /tmp/contemporaneous_universe.log
+      - name: Decompose policy and company universe membership
+        run: |
+          set -euo pipefail
+          python signals/decompose_investment_universes.py --map signals/congress_trade_policy_exposure_map_v1.csv --sec /tmp/sec_company_tickers.json --exposure /tmp/exposure_2023.csv --exposure /tmp/exposure_2024.csv --scores /tmp/q23/historical_quant_pressure_2023.csv --scores /tmp/q24/historical_quant_pressure_2024.csv --result /tmp/contemporaneous_universe_result.csv --out /tmp/universe_decomposition.csv
       - uses: actions/upload-artifact@v4
         with:
           name: contemporaneous-lobbying-universe-2023-2024
@@ -78,6 +87,9 @@ jobs:
             /tmp/exposure_2024.csv
             /tmp/contemporaneous_universe_result.csv
             /tmp/contemporaneous_universe.log
+            /tmp/filing_availability_2023.csv
+            /tmp/filing_availability_2024.csv
+            /tmp/universe_decomposition.csv
           retention-days: 30
 # rerun after year alias fix
 # rerun frozen high-precision identity rule
