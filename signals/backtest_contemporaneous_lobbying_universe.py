@@ -9,7 +9,7 @@ def norm(s):
  if w and w[0]=="the":w=w[1:]
  return "".join(w)
 def main():
- ap=argparse.ArgumentParser();ap.add_argument("--exposure",action="append",required=True);ap.add_argument("--scores",action="append",required=True);ap.add_argument("--sec",required=True);ap.add_argument("--out",required=True);a=ap.parse_args()
+ ap=argparse.ArgumentParser();ap.add_argument("--exposure",action="append",required=True);ap.add_argument("--scores",action="append",required=True);ap.add_argument("--sec",required=True);ap.add_argument("--out",required=True);ap.add_argument("--policy-map",help="Freeze policy-ranking scope to primary policies in map");ap.add_argument("--universe",choices=["evidence","curated"],default="evidence");a=ap.parse_args()
  ex=pd.concat([pd.read_csv(x) for x in a.exposure]); ex=ex.rename(columns={"reconstruction_year":"year"}); sc=pd.concat([pd.read_csv(x) for x in a.scores])
  sec=json.load(open(a.sec)); vals=sec.values() if isinstance(sec,dict) else sec
  names={}
@@ -22,10 +22,20 @@ def main():
  ex=ex[ex.ticker.notna()].copy()
  sc=sc.sort_values(["policy_code","year","quarter_num"]) if "year" in sc else sc
  if "year" not in sc.columns: raise SystemExit("score files must include year")
+ m=None
+ if a.policy_map:
+  m=pd.read_csv(a.policy_map)
+  m=m[m.include_primary.astype(str).str.lower().eq("true")]
+  sc=sc[sc.policy_code.isin(set(m.policy_code))].copy()
+ if a.universe=="curated" and m is None:raise SystemExit("--universe curated requires --policy-map")
  sc["delta"]=sc.groupby(["policy_code","year"]).economic_pressure_score.diff();sc=sc[sc.delta.notna()]
  sc["pct"]=sc.groupby(["year","quarter_num"]).delta.rank(pct=True,method="average")
  top=sc[sc.pct>.75][["year","quarter_num","policy_code","delta"]]
- u=top.merge(ex,on=["year","quarter_num","policy_code"])
+ if a.universe=="curated":
+  u=top.merge(m[["policy_code","ticker"]],on="policy_code")
+  u["name"]=u.ticker
+ else:
+  u=top.merge(ex,on=["year","quarter_num","policy_code"])
  # one ticker once per quarter even if multiple client records/policies
  u=u.sort_values(["year","quarter_num","ticker","policy_code"]).drop_duplicates(["year","quarter_num","ticker"])
  tick=sorted(set(u.ticker)|{"SPY"});px=yf.download(tick,start="2023-04-15",end="2025-08-01",auto_adjust=True,progress=False,group_by="column",threads=True)["Close"]
@@ -38,6 +48,6 @@ def main():
   if np.all(np.isfinite(v)):rec.append([r.year,r.quarter_num,r.policy_code,r.ticker,r["name"],v[1]/v[0]-1,v[3]/v[2]-1,v[1]/v[0]-v[3]/v[2]])
  d=pd.DataFrame(rec,columns=["year","quarter","policy","ticker","client_name","return","spy_return","excess"]);d.to_csv(a.out,index=False)
  q=d.groupby(["year","quarter"]).excess.mean();t=ttest_1samp(q,0)
- print({"matched_client_policy_rows":len(ex),"matched_tickers":ex.ticker.nunique(),"selected_security_observations":len(d),"signal_quarters":len(q),"mean_90d_excess":float(q.mean()),"t_pvalue":float(t.pvalue)})
+ print({"universe":a.universe,"frozen_policy_scope":bool(a.policy_map),"matched_client_policy_rows":len(ex),"matched_tickers":ex.ticker.nunique(),"selected_security_observations":len(d),"signal_quarters":len(q),"mean_90d_excess":float(q.mean()),"t_pvalue":float(t.pvalue)})
  print(q.to_string())
 if __name__=="__main__":main()
