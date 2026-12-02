@@ -69,6 +69,11 @@ jobs:
         run: |
           curl -fL -A 'Quant research contact research@example.com' https://www.sec.gov/files/company_tickers.json -o /tmp/sec_company_tickers.json
           test -s /tmp/sec_company_tickers.json
+      - name: Freeze one common adjusted-close panel
+        run: |
+          set -euo pipefail
+          python signals/build_frozen_investment_prices.py --map signals/congress_trade_policy_exposure_map_v1.csv --sec /tmp/sec_company_tickers.json --exposure /tmp/exposure_2023.csv --exposure /tmp/exposure_2024.csv --out /tmp/frozen_adjusted_close.csv
+          test -s /tmp/frozen_adjusted_close.csv
       - name: Audit historical filing availability
         run: |
           set -euo pipefail
@@ -77,13 +82,13 @@ jobs:
       - name: Run contemporaneous-universe test
         run: |
           set -o pipefail
-          python signals/backtest_contemporaneous_lobbying_universe.py --exposure /tmp/exposure_2023.csv --exposure /tmp/exposure_2024.csv --scores /tmp/q23/historical_quant_pressure_2023.csv --scores /tmp/q24/historical_quant_pressure_2024.csv --sec /tmp/sec_company_tickers.json --out /tmp/contemporaneous_universe_result.csv | tee /tmp/contemporaneous_universe.log
+          python signals/backtest_contemporaneous_lobbying_universe.py --exposure /tmp/exposure_2023.csv --exposure /tmp/exposure_2024.csv --scores /tmp/q23/historical_quant_pressure_2023.csv --scores /tmp/q24/historical_quant_pressure_2024.csv --sec /tmp/sec_company_tickers.json --prices /tmp/frozen_adjusted_close.csv --out /tmp/contemporaneous_universe_result.csv | tee /tmp/contemporaneous_universe.log
           test -s /tmp/contemporaneous_universe_result.csv
           grep -q mean_90d_excess /tmp/contemporaneous_universe.log
       - name: Filing-date eligible company-exposure sensitivity
         run: |
           set -euo pipefail
-          python signals/backtest_contemporaneous_lobbying_universe.py --exposure /tmp/exposure_pit_2023.csv --exposure /tmp/exposure_pit_2024.csv --scores /tmp/q23/historical_quant_pressure_2023.csv --scores /tmp/q24/historical_quant_pressure_2024.csv --sec /tmp/sec_company_tickers.json --out /tmp/pit_exposure_sensitivity_result.csv | tee /tmp/pit_exposure_sensitivity.log
+          python signals/backtest_contemporaneous_lobbying_universe.py --exposure /tmp/exposure_pit_2023.csv --exposure /tmp/exposure_pit_2024.csv --scores /tmp/q23/historical_quant_pressure_2023.csv --scores /tmp/q24/historical_quant_pressure_2024.csv --sec /tmp/sec_company_tickers.json --prices /tmp/frozen_adjusted_close.csv --out /tmp/pit_exposure_sensitivity_result.csv | tee /tmp/pit_exposure_sensitivity.log
           test -s /tmp/pit_exposure_sensitivity_result.csv
           grep -q mean_90d_excess /tmp/pit_exposure_sensitivity.log
       - name: Controlled 14-policy six-quarter comparison
@@ -93,7 +98,7 @@ jobs:
             python signals/backtest_contemporaneous_lobbying_universe.py --policy-map signals/congress_trade_policy_exposure_map_v1.csv --universe "$mode" --exposure /tmp/exposure_2023.csv --exposure /tmp/exposure_2024.csv --scores /tmp/q23/historical_quant_pressure_2023.csv --scores /tmp/q24/historical_quant_pressure_2024.csv --sec /tmp/sec_company_tickers.json --out "/tmp/controlled_${mode}.csv" | tee "/tmp/controlled_${mode}.log"
             test -s "/tmp/controlled_${mode}.csv"
           done
-          python signals/backtest_contemporaneous_lobbying_universe.py --policy-map signals/congress_trade_policy_exposure_map_v1.csv --universe evidence --exposure /tmp/exposure_pit_2023.csv --exposure /tmp/exposure_pit_2024.csv --scores /tmp/q23/historical_quant_pressure_2023.csv --scores /tmp/q24/historical_quant_pressure_2024.csv --sec /tmp/sec_company_tickers.json --out /tmp/controlled_evidence_asof.csv | tee /tmp/controlled_evidence_asof.log
+          python signals/backtest_contemporaneous_lobbying_universe.py --policy-map signals/congress_trade_policy_exposure_map_v1.csv --universe evidence --exposure /tmp/exposure_pit_2023.csv --exposure /tmp/exposure_pit_2024.csv --scores /tmp/q23/historical_quant_pressure_2023.csv --scores /tmp/q24/historical_quant_pressure_2024.csv --sec /tmp/sec_company_tickers.json --prices /tmp/frozen_adjusted_close.csv --out /tmp/controlled_evidence_asof.csv | tee /tmp/controlled_evidence_asof.log
           test -s /tmp/controlled_evidence_asof.csv
       - name: Attribute curated-versus-evidence return gap
         run: |
@@ -127,6 +132,7 @@ jobs:
             /tmp/controlled_evidence_asof.log
             /tmp/controlled_return_attribution.csv
             /tmp/controlled_return_attribution.log
+            /tmp/frozen_adjusted_close.csv
           retention-days: 30
 # rerun after year alias fix
 # rerun frozen high-precision identity rule
