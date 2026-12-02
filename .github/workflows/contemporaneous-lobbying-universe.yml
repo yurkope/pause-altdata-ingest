@@ -95,7 +95,7 @@ jobs:
         run: |
           set -euo pipefail
           for mode in curated evidence; do
-            python signals/backtest_contemporaneous_lobbying_universe.py --policy-map signals/congress_trade_policy_exposure_map_v1.csv --universe "$mode" --exposure /tmp/exposure_2023.csv --exposure /tmp/exposure_2024.csv --scores /tmp/q23/historical_quant_pressure_2023.csv --scores /tmp/q24/historical_quant_pressure_2024.csv --sec /tmp/sec_company_tickers.json --out "/tmp/controlled_${mode}.csv" | tee "/tmp/controlled_${mode}.log"
+            python signals/backtest_contemporaneous_lobbying_universe.py --policy-map signals/congress_trade_policy_exposure_map_v1.csv --universe "$mode" --exposure /tmp/exposure_2023.csv --exposure /tmp/exposure_2024.csv --scores /tmp/q23/historical_quant_pressure_2023.csv --scores /tmp/q24/historical_quant_pressure_2024.csv --sec /tmp/sec_company_tickers.json --prices /tmp/frozen_adjusted_close.csv --out "/tmp/controlled_${mode}.csv" | tee "/tmp/controlled_${mode}.log"
             test -s "/tmp/controlled_${mode}.csv"
           done
           python signals/backtest_contemporaneous_lobbying_universe.py --policy-map signals/congress_trade_policy_exposure_map_v1.csv --universe evidence --exposure /tmp/exposure_pit_2023.csv --exposure /tmp/exposure_pit_2024.csv --scores /tmp/q23/historical_quant_pressure_2023.csv --scores /tmp/q24/historical_quant_pressure_2024.csv --sec /tmp/sec_company_tickers.json --prices /tmp/frozen_adjusted_close.csv --out /tmp/controlled_evidence_asof.csv | tee /tmp/controlled_evidence_asof.log
@@ -110,6 +110,7 @@ jobs:
           set -euo pipefail
           python signals/decompose_investment_universes.py --map signals/congress_trade_policy_exposure_map_v1.csv --sec /tmp/sec_company_tickers.json --exposure /tmp/exposure_2023.csv --exposure /tmp/exposure_2024.csv --scores /tmp/q23/historical_quant_pressure_2023.csv --scores /tmp/q24/historical_quant_pressure_2024.csv --result /tmp/contemporaneous_universe_result.csv --out /tmp/universe_decomposition.csv
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: contemporaneous-lobbying-universe-2023-2024
           path: |
@@ -133,6 +134,7 @@ jobs:
             /tmp/controlled_return_attribution.csv
             /tmp/controlled_return_attribution.log
             /tmp/frozen_adjusted_close.csv
+            /tmp/sec_company_tickers.json
           retention-days: 30
 # rerun after year alias fix
 # rerun frozen high-precision identity rule
