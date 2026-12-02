@@ -9,7 +9,7 @@ def norm(s):
  if w and w[0]=="the":w=w[1:]
  return "".join(w)
 def main():
- ap=argparse.ArgumentParser();ap.add_argument("--exposure",action="append",required=True);ap.add_argument("--scores",action="append",required=True);ap.add_argument("--sec",required=True);ap.add_argument("--out",required=True);ap.add_argument("--policy-map",help="Freeze policy-ranking scope to primary policies in map");ap.add_argument("--universe",choices=["evidence","curated"],default="evidence");a=ap.parse_args()
+ ap=argparse.ArgumentParser();ap.add_argument("--exposure",action="append",required=True);ap.add_argument("--scores",action="append",required=True);ap.add_argument("--sec",required=True);ap.add_argument("--out",required=True);ap.add_argument("--prices",help="Read frozen shared adjusted-close panel CSV, no network calls");ap.add_argument("--prices-out",help="Write downloaded price panel for reuse");ap.add_argument("--policy-map",help="Freeze policy-ranking scope to primary policies in map");ap.add_argument("--universe",choices=["evidence","curated"],default="evidence");a=ap.parse_args()
  ex=pd.concat([pd.read_csv(x) for x in a.exposure]); ex=ex.rename(columns={"reconstruction_year":"year"}); sc=pd.concat([pd.read_csv(x) for x in a.scores])
  sec=json.load(open(a.sec)); vals=sec.values() if isinstance(sec,dict) else sec
  names={}
@@ -38,7 +38,15 @@ def main():
   u=top.merge(ex,on=["year","quarter_num","policy_code"])
  # one ticker once per quarter even if multiple client records/policies
  u=u.sort_values(["year","quarter_num","ticker","policy_code"]).drop_duplicates(["year","quarter_num","ticker"])
- tick=sorted(set(u.ticker)|{"SPY"});px=yf.download(tick,start="2023-04-15",end="2025-08-01",auto_adjust=True,progress=False,group_by="column",threads=True)["Close"]
+ tick=sorted(set(u.ticker)|{"SPY"})
+ if a.prices:
+  px=pd.read_csv(a.prices,index_col=0,parse_dates=True)
+  missing=set(tick)-set(px.columns)
+  if missing:raise SystemExit(f"Frozen price panel missing {len(missing)} tickers: {sorted(missing)[:20]}")
+ else:
+  px=yf.download(tick,start="2023-04-15",end="2025-08-01",auto_adjust=True,progress=False,group_by="column",threads=True)["Close"]
+  if a.prices_out:px.to_csv(a.prices_out)
+
  def p(t,d):
   z=px[t].dropna();z=z[z.index>=pd.Timestamp(d)];return float(z.iloc[0]) if len(z) else np.nan
  rec=[]
