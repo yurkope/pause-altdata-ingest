@@ -105,6 +105,11 @@ jobs:
           set -euo pipefail
           python signals/audit_controlled_universe_returns.py --curated /tmp/controlled_curated.csv --evidence /tmp/controlled_evidence.csv --asof /tmp/controlled_evidence_asof.csv --out /tmp/controlled_return_attribution.csv | tee /tmp/controlled_return_attribution.log
           test -s /tmp/controlled_return_attribution.csv
+      - name: Exact six-quarter robustness audit
+        run: |
+          set -euo pipefail
+          python signals/audit_small_sample_signal.py --portfolio curated=/tmp/controlled_curated.csv --portfolio historical=/tmp/controlled_evidence.csv --portfolio historical_asof=/tmp/controlled_evidence_asof.csv --out /tmp/small_sample_robustness.csv | tee /tmp/small_sample_robustness.log
+          test -s /tmp/small_sample_robustness.csv
       - name: Decompose policy and company universe membership
         run: |
           set -euo pipefail
@@ -133,6 +138,8 @@ jobs:
             /tmp/controlled_evidence_asof.log
             /tmp/controlled_return_attribution.csv
             /tmp/controlled_return_attribution.log
+            /tmp/small_sample_robustness.csv
+            /tmp/small_sample_robustness.log
             /tmp/frozen_adjusted_close.csv
             /tmp/sec_company_tickers.json
           retention-days: 30
