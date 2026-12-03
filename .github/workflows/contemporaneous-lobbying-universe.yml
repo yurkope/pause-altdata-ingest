@@ -95,10 +95,10 @@ jobs:
         run: |
           set -euo pipefail
           for mode in curated evidence; do
-            python signals/backtest_contemporaneous_lobbying_universe.py --policy-map signals/congress_trade_policy_exposure_map_v1.csv --universe "$mode" --exposure /tmp/exposure_2023.csv --exposure /tmp/exposure_2024.csv --scores /tmp/q23/historical_quant_pressure_2023.csv --scores /tmp/q24/historical_quant_pressure_2024.csv --sec /tmp/sec_company_tickers.json --prices /tmp/frozen_adjusted_close.csv --out "/tmp/controlled_${mode}.csv" | tee "/tmp/controlled_${mode}.log"
+            python signals/backtest_contemporaneous_lobbying_universe.py --policy-map signals/congress_trade_policy_exposure_map_v1.csv --universe "$mode" --exposure /tmp/exposure_2023.csv --exposure /tmp/exposure_2024.csv --scores /tmp/q23/historical_quant_pressure_2023.csv --scores /tmp/q24/historical_quant_pressure_2024.csv --sec /tmp/sec_company_tickers.json --prices /tmp/frozen_adjusted_close.csv --coverage-out "/tmp/controlled_${mode}_coverage.csv" --out "/tmp/controlled_${mode}.csv" | tee "/tmp/controlled_${mode}.log"
             test -s "/tmp/controlled_${mode}.csv"
           done
-          python signals/backtest_contemporaneous_lobbying_universe.py --policy-map signals/congress_trade_policy_exposure_map_v1.csv --universe evidence --exposure /tmp/exposure_pit_2023.csv --exposure /tmp/exposure_pit_2024.csv --scores /tmp/q23/historical_quant_pressure_2023.csv --scores /tmp/q24/historical_quant_pressure_2024.csv --sec /tmp/sec_company_tickers.json --prices /tmp/frozen_adjusted_close.csv --out /tmp/controlled_evidence_asof.csv | tee /tmp/controlled_evidence_asof.log
+          python signals/backtest_contemporaneous_lobbying_universe.py --policy-map signals/congress_trade_policy_exposure_map_v1.csv --universe evidence --exposure /tmp/exposure_pit_2023.csv --exposure /tmp/exposure_pit_2024.csv --scores /tmp/q23/historical_quant_pressure_2023.csv --scores /tmp/q24/historical_quant_pressure_2024.csv --sec /tmp/sec_company_tickers.json --prices /tmp/frozen_adjusted_close.csv --coverage-out /tmp/controlled_evidence_asof_coverage.csv --out /tmp/controlled_evidence_asof.csv | tee /tmp/controlled_evidence_asof.log
           test -s /tmp/controlled_evidence_asof.csv
       - name: Attribute curated-versus-evidence return gap
         run: |
@@ -136,6 +136,9 @@ jobs:
             /tmp/controlled_evidence.log
             /tmp/controlled_evidence_asof.csv
             /tmp/controlled_evidence_asof.log
+            /tmp/controlled_curated_coverage.csv
+            /tmp/controlled_evidence_coverage.csv
+            /tmp/controlled_evidence_asof_coverage.csv
             /tmp/controlled_return_attribution.csv
             /tmp/controlled_return_attribution.log
             /tmp/small_sample_robustness.csv
