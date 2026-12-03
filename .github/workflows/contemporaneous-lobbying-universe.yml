@@ -79,6 +79,11 @@ jobs:
           set -euo pipefail
           DATABASE_URL=postgresql://quant:quant@localhost:5432/q23 python signals/audit_historical_filing_availability.py --year 2023 --output /tmp/filing_availability_2023.csv
           DATABASE_URL=postgresql://quant:quant@localhost:5432/q24 python signals/audit_historical_filing_availability.py --year 2024 --output /tmp/filing_availability_2024.csv
+      - name: Audit pressure-score point-in-time eligibility (fail closed)
+        run: |
+          set -euo pipefail
+          python signals/audit_pressure_score_pit_gate.py --scores /tmp/q23/historical_quant_pressure_2023.csv --scores /tmp/q24/historical_quant_pressure_2024.csv --filing-audit /tmp/filing_availability_2023.csv --filing-audit /tmp/filing_availability_2024.csv --out /tmp/pressure_score_pit_gate.csv | tee /tmp/pressure_score_pit_gate.log
+          test -s /tmp/pressure_score_pit_gate.csv
       - name: Run contemporaneous-universe test
         run: |
           set -o pipefail
@@ -125,6 +130,8 @@ jobs:
             /tmp/contemporaneous_universe.log
             /tmp/filing_availability_2023.csv
             /tmp/filing_availability_2024.csv
+            /tmp/pressure_score_pit_gate.csv
+            /tmp/pressure_score_pit_gate.log
             /tmp/universe_decomposition.csv
             /tmp/exposure_pit_2023.csv
             /tmp/exposure_pit_2024.csv
