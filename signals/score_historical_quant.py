@@ -24,11 +24,14 @@ PARENT_OF={"DRUG_340B":"DRUG_BIOMEDICAL_POLICY","DRUG_PRICING":"DRUG_BIOMEDICAL_
 
 def main():
     ap=argparse.ArgumentParser();ap.add_argument("--year",type=int,required=True)
-    ap.add_argument("--bill-evidence",required=True);ap.add_argument("--activity-text-only",action="store_true");ap.add_argument("--output",required=True)
+    ap.add_argument("--asof-entry",action="store_true");ap.add_argument("--bill-evidence",required=True);ap.add_argument("--activity-text-only",action="store_true");ap.add_argument("--output",required=True)
     ap.add_argument("--audit-output",required=True);args=ap.parse_args();load_dotenv()
     source=open("signals/activity_policy_pressure_v1.sql",encoding="utf-8").read()
     prefix=source.split("), fl AS",1)[0]+")"
     prefix=prefix.replace("f.filing_year=2025",f"f.filing_year={args.year}")
+    if args.asof_entry:
+        prefix=prefix.replace("f.filing_year="+str(args.year)+" AND f.filing_type", "f.filing_year="+str(args.year)+" AND f.filing_type")
+        prefix=prefix.replace("IN('Q1','Q2','Q3','Q4')", "IN('Q1','Q2','Q3','Q4')"+" AND f.dt_posted IS NOT NULL AND (f.dt_posted AT TIME ZONE 'UTC')::date <= (make_date(f.filing_year,substring(f.filing_type from 2 for 1)::int*3,1) + interval '1 month - 1 day' + interval '20 days')::date",1)
     labels=set(re.findall(r"\('([A-Z][A-Z0-9_]+)'\s*,",prefix))
     bill_rows=[] if args.activity_text_only else list(csv.DictReader(open(args.bill_evidence,encoding="utf-8")))
     labels.update(r["policy_code"] for r in bill_rows)
@@ -110,6 +113,9 @@ SELECT policy_code,%s AS reconstruction_year,quarter_num,round(allocated_amount,
       WHEN economic_pressure_score-prior_score<=-5 THEN 'COOLING' ELSE 'PERSISTENT' END signal_state
 FROM lagged ORDER BY quarter_num,economic_pressure_score DESC
 """
+        if args.asof_entry:
+            sql=sql.replace("f.filing_year=%s AND f.filing_type IN('Q1','Q2','Q3','Q4')", "f.filing_year=%s AND f.filing_type IN('Q1','Q2','Q3','Q4')"+" AND f.dt_posted IS NOT NULL AND (f.dt_posted AT TIME ZONE 'UTC')::date <= (make_date(f.filing_year,substring(f.filing_type from 2 for 1)::int*3,1) + interval '1 month - 1 day' + interval '20 days')::date")
+            sql=sql.replace("WHERE f.filing_year=%s AND m.allocation_role='substantive'", "WHERE f.filing_year=%s AND m.allocation_role='substantive'"+" AND f.dt_posted IS NOT NULL AND (f.dt_posted AT TIME ZONE 'UTC')::date <= (make_date(f.filing_year,substring(f.filing_type from 2 for 1)::int*3,1) + interval '1 month - 1 day' + interval '20 days')::date")
         cur.execute(sql,(args.year,args.year,args.year))
         scores=cur.fetchall()
         cols=["policy_code","year","quarter_num","allocated_amount","unique_clients","activity_count","filing_count","economic_pressure_score","score_change","signal_state"]
@@ -145,6 +151,8 @@ SELECT (SELECT count(*) FROM labels) regex_evidence_rows,
        (SELECT coalesce(max(abs(disclosed-allocated)),0) FROM chk) max_abs_diff,
        (SELECT coalesce(sum(allocated),0) FROM chk) total_allocated
 """
+        if args.asof_entry:
+            audit_sql=audit_sql.replace("f.filing_year=%s AND f.filing_type IN('Q1','Q2','Q3','Q4')", "f.filing_year=%s AND f.filing_type IN('Q1','Q2','Q3','Q4')"+" AND f.dt_posted IS NOT NULL AND (f.dt_posted AT TIME ZONE 'UTC')::date <= (make_date(f.filing_year,substring(f.filing_type from 2 for 1)::int*3,1) + interval '1 month - 1 day' + interval '20 days')::date")
         cur.execute(audit_sql,(args.year,));audit=cur.fetchone()
         with open(args.audit_output,"w",newline="",encoding="utf-8") as fh:
             w=csv.writer(fh);w.writerow(["regex_evidence_rows","bill_evidence_rows","activity_policy_pairs","allocated_filings","conservation_violations","max_abs_diff","total_allocated"]);w.writerow(audit)
