@@ -11,7 +11,15 @@ import statsmodels.api as sm
 
 SECTORS="XLB XLE XLF XLI XLK XLP XLU XLV XLY".split()
 TICKERS=SECTORS+["SPY"]
-p=yf.download(TICKERS,start="2003-01-01",end="2026-01-01",auto_adjust=True,progress=False)["Close"].sort_index()
+# Serialize requests to avoid concurrent SQLite cache writes; retry incomplete panels.
+import time
+for attempt in range(3):
+    p=yf.download(TICKERS,start="2003-01-01",end="2026-01-01",auto_adjust=True,progress=False,threads=False)["Close"].sort_index().reindex(columns=TICKERS)
+    if not p.empty and not p.isna().any().any():
+        break
+    print(f"Incomplete price panel on attempt {attempt+1}", flush=True)
+    if attempt < 2:
+        time.sleep(5 * (attempt+1))
 p=p.reindex(columns=TICKERS)
 if p.empty or p.isna().any().any(): raise ValueError("Incomplete price panel; fail closed")
 p.to_csv("sector_prices.csv")
