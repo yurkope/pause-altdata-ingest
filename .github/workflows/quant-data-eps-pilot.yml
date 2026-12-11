@@ -1,0 +1,33 @@
+name: Quant data EPS pilot
+on:
+  workflow_dispatch:
+  push:
+    branches: [vibe-lda-ingestion]
+    paths: ['research/quant/data_eps_pilot.py', '.github/workflows/quant-data-eps-pilot.yml']
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pandas==2.2.3 requests==2.32.3
+      - name: SEC pilot
+        env:
+          SEC_USER_AGENT: ${{ vars.SEC_USER_AGENT }}
+        run: |
+          if [ -z "$SEC_USER_AGENT" ]; then
+            echo "SEC_USER_AGENT repository variable required (organization and contact email)"
+            python -c 'from research.quant.data_eps_pilot import test; test()'
+            exit 1
+          fi
+          python research/quant/data_eps_pilot.py --user-agent "$SEC_USER_AGENT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quant-data-eps-pilot
+          path: quant_data_eps/

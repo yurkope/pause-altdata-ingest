@@ -1,0 +1,29 @@
+name: Sector momentum control
+on:
+  push:
+    branches: [vibe-lda-ingestion]
+    paths:
+      - signals/sector_momentum_control.py
+      - .github/workflows/sector-momentum-control.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  control:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install yfinance==0.2.65 pandas==2.2.3 numpy==2.2.6 scipy==1.15.3 statsmodels==0.14.4
+      - run: python signals/sector_momentum_control.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sector-momentum-control
+          path: |
+            sector_prices.csv
+            sector_monthly.csv
+            sector_results.json
+          if-no-files-found: error
