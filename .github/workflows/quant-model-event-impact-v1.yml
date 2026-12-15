@@ -1,0 +1,24 @@
+name: Quant model event impact v1
+on:
+  push:
+    branches: [vibe-lda-ingestion]
+    paths:
+      - 'research/quant/model_event_impact_v1.py'
+      - '.github/workflows/quant-model-event-impact-v1.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fixture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p evidence
+          python3 research/quant/model_event_impact_v1.py > evidence/result.json
+          cat evidence/result.json
+          cp research/quant/model_event_impact_v1.py evidence/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: event-impact-synthetic
+          path: evidence/
