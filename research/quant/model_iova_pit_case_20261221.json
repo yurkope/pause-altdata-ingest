@@ -1,0 +1,25 @@
+{
+  "event": "AMTAGVI",
+  "issuer": "IOVA",
+  "decision_date": "2024-02-16",
+  "public_date": "2024-02-16",
+  "public_at": null,
+  "financial_available_at": "2023-11-07T16:01:00-05:00",
+  "trailing_revenue": 707000,
+  "incremental_annual_revenue": null,
+  "margin": null,
+  "source": "https://www.sec.gov/Archives/edgar/data/1425205/000110465924025082/tm246580d1_ex99-1.htm",
+  "financial_source": "https://ir.iovance.com/static-files/30da5714-1615-4b77-80f2-53e28bc3cfd7",
+  "late_source": "https://ir.iovance.com/static-files/ed7f0998-d53d-4b09-9515-22a28157a2bd",
+  "late_revenue": 1189000,
+  "late_date": "2024-02-28",
+  "checks": {
+    "late_filing_rejected": true,
+    "missing_timestamp": true,
+    "missing_estimate": true,
+    "missing_margin": true
+  },
+  "eligible": false,
+  "market_rows": 0,
+  "note": "TTM 707000 derived from nine months 2023 plus zero Q4 2022 (FY2022 zero per later comparative; contemporaneous FY2022 source not independently verified). Candidate only. No returns accessed. No change to frozen model."
+}
