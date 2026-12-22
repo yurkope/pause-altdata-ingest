@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-22",
+  "method": "Manual extraction of two official DSCA notices; executed JS exclusion gate; diagnostic selection, not representative",
+  "results": [
+    {
+      "id": "23-37",
+      "notice_date": "2023-05-09",
+      "estimated_ceiling_usd": 124700000,
+      "url": "https://media.defense.gov/2024/Dec/09/2003604056/-1/-1/0/PRESS%20RELEASE%20-%20POLAND%2023-37%20CN.PDF",
+      "kind": "proposed_foreign_military_sale",
+      "award_date": null,
+      "first_public_timestamp": null,
+      "issuer_candidate": "Lockheed Martin",
+      "funded_amount": null,
+      "eligible": false,
+      "reason": "Proposal, not executed award; funding and original publication time unverified"
+    },
+    {
+      "id": "22-68",
+      "notice_date": "2023-10-23",
+      "estimated_ceiling_usd": 957400000,
+      "url": "https://media.defense.gov/2024/Dec/09/2003604317/-1/-1/0/PRESS%20RELEASE%20-%20UNITED%20KINGDOM%2022-68%20CN_0.PDF",
+      "kind": "proposed_foreign_military_sale",
+      "award_date": null,
+      "first_public_timestamp": null,
+      "issuer_candidate": "Lockheed Martin",
+      "funded_amount": null,
+      "eligible": false,
+      "reason": "Proposal, not executed award; funding and original publication time unverified"
+    }
+  ],
+  "tests": {
+    "real_notice_exclusion_passed": 2,
+    "eligible": 0
+  },
+  "limitations": "No prices, delistings, SEC retrieval or completeness audit; archive URL dates are not original publication dates."
+}
