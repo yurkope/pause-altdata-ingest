@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-22",
+  "source_blob": "1a9dc378c9aad7400b01da5270fe53e8f3f67345",
+  "results": [
+    {
+      "id": "23-37",
+      "independently_eligible": false,
+      "archived_eligible": false
+    },
+    {
+      "id": "22-68",
+      "independently_eligible": false,
+      "archived_eligible": false
+    }
+  ],
+  "checks": true,
+  "source": "https://www.usaspending.gov/data/about-the-data-download.pdf#page=9",
+  "timing_audit": "DoD and USACE FPDS public reporting delayed 90 days; ordinary awards generally available within five days. Neither action date nor latest modification proves first disclosure.",
+  "support": "https://onevoicecrm.my.site.com/usaspending/s/question/0D53d00000Zvk77CAB/how-can-i-determine-when-a-contract-is-publicly-announcedreported-on-usaspendinggov-andor-the-fpds-site",
+  "decision": "Use original announcement archive as event clock; later procurement records only for reconciliation, not historical features unless availability established.",
+  "limitations": "Independent JS gate executed on archived records, not independent raw notice extraction. No returns or completeness audit. No holdout opened."
+}
