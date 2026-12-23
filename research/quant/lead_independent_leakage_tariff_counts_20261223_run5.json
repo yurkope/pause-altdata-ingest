@@ -1,0 +1,29 @@
+{
+  "head": "66ca35f84dcdf8e107c2195f4547699afc68a3e2",
+  "date": "2026-12-23",
+  "method": "Independent JS recomputation from economic agent commit, not independent source extraction",
+  "results": [
+    {
+      "ticker": "IOVA",
+      "event": "2024-02-16T15:19:00-05:00",
+      "period": "2024-06-30",
+      "lag_days": 134.36180555555555,
+      "eligible": false
+    },
+    {
+      "ticker": "AUTL",
+      "event": "2024-11-08T16:23:00-05:00",
+      "period": "2025-12-31",
+      "lag_days": 417.3173611111111,
+      "eligible": false
+    }
+  ],
+  "checks": {
+    "both_rejected": true,
+    "tariff_repeated_rows": 433,
+    "tariff_repeat_fraction": 0.5426065162907269
+  },
+  "tariff_source": "https://www.globallinkages.org/datasets/tirade/v1.13",
+  "limitations": "Publisher aggregates only; no CSV ingestion, no independent event count, no prices or returns. No holdout accessed.",
+  "market_eligible": 0
+}
