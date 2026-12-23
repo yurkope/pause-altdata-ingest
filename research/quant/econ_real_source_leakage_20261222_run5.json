@@ -1,0 +1,45 @@
+{
+  "head": "00e96ab39ecdebb0e90b00b8feac00e39cd3f7e6",
+  "date": "2026-12-22",
+  "rows": [
+    {
+      "ticker": "IOVA",
+      "event": "2024-02-16T15:19:00-05:00",
+      "source": "https://www.sec.gov/Archives/edgar/data/1425205/000110465924087259/tm2421110d1_ex99-1.htm",
+      "period_end": "2024-06-30",
+      "revenue": 12800000,
+      "revenue_currency": "USD",
+      "future_period": true,
+      "eligible": false,
+      "reason": "Post-event realized product revenue; not contemporaneous incremental expectation or margin."
+    },
+    {
+      "ticker": "AUTL",
+      "event": "2024-11-08T16:23:00-05:00",
+      "source": "https://www.sec.gov/Archives/edgar/data/1730463/000173046326000069/ex991autoluannualreporta.htm",
+      "period_end": "2025-12-31",
+      "revenue": 55983000,
+      "revenue_currency": "GBP",
+      "future_period": true,
+      "eligible": false,
+      "reason": "Post-event realized product revenue; not contemporaneous incremental expectation or margin."
+    }
+  ],
+  "checks": {
+    "future_periods_rejected": true,
+    "no_market_returns": true
+  },
+  "market_rows": 0,
+  "method": "Executed JS diagnostic on real source observations; not a backtest. No scores computed. Frozen v1 unchanged.",
+  "external_evidence": [
+    {
+      "url": "https://doi.org/10.1002/jcaf.22776",
+      "finding": "Award size and information leakage motivate surprise rather than gross award size."
+    },
+    {
+      "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6027774",
+      "finding": "CRL deficiency type associated with announcement-window returns; not executable alpha."
+    }
+  ],
+  "limitations": "No contemporaneous expectations, margins, adjusted prices or delisting coverage verified; no AI comparison. Lobbying and sector momentum remain retired."
+}
