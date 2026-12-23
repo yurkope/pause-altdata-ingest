@@ -1,0 +1,35 @@
+{
+  "head": "5a44185a693d9f4f9616715e789e85e3d5a94843",
+  "date": "2026-12-23",
+  "rows": [
+    {
+      "ticker": "MDGL",
+      "application": "217785",
+      "decision": "2024-03-14",
+      "public_at": "2024-03-14T16:15:00-04:00",
+      "source": "https://www.globenewswire.com/news-release/2024/03/14/2846708/0/en/madrigal-pharmaceuticals-announces-fda-approval-of-rezdiffra-resmetirom-for-the-treatment-of-patients-with-noncirrhotic-nonalcoholic-steatohepatitis-nash-with-moderate-to-advanced-.html",
+      "fda": "https://www.accessdata.fda.gov/drugsatfda_docs/nda/2024/217785Orig1s000Approv.pdf",
+      "adjusted_prices": null,
+      "delisting_verified": false,
+      "eligible": false
+    },
+    {
+      "ticker": "GERN",
+      "application": "217779",
+      "decision": "2024-06-06",
+      "public_at": null,
+      "source": "https://www.sec.gov/Archives/edgar/data/886744/000095017024070574/gern-ex99_1.htm",
+      "fda": "https://www.accessdata.fda.gov/drugsatfda_docs/nda/2024/217779Orig1s000Approv.pdf",
+      "adjusted_prices": null,
+      "delisting_verified": false,
+      "eligible": false
+    }
+  ],
+  "checks": {
+    "unique": true,
+    "clock": true,
+    "missing_clock_excluded": true,
+    "all_missing_prices_excluded": true
+  },
+  "method": "Manual source extraction; executed JS assertions; selected diagnostic cases, not complete universe. SEC indexed exhibit accessible, bulk access not tested. No returns accessed."
+}
