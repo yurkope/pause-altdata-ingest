@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-25",
+  "status": "prospective supplemental protocol; not evidence of alpha; prior research not superseded",
+  "base": "125acf66aee39be31936485a9879305074a70c41",
+  "hypotheses": [
+    "FDA: signed incremental operating profit / pre-event market cap predicts next-open to fifth subsequent open excess return beyond decision-direction baseline",
+    "Contracts: incremental funded revenue times contemporaneous operating margin / pre-event market cap predicts same horizon beyond award indicator",
+    "Reimbursement: unexpected payment-rate change times documented exposed revenue and contribution margin predicts same horizon",
+    "Tariffs: unexpected rate change times documented net import exposure, signed for cost incidence, predicts same horizon"
+  ],
+  "protocol": {
+    "holdout": "Use existing untouched chronological holdout if documented; otherwise freeze last 30% of event dates before accessing returns; purge overlapping five-session windows at boundary. No tuning.",
+    "execution": "First regular session open strictly after verified public timestamp; exit fifth subsequent open; adjusted total returns including delisting proceeds; matched SPY interval; 25 bps per side primary, 10 and 50 sensitivity; no capital deployment.",
+    "inference": "Date and issuer clustered dependence; report effective independent clusters; Holm correction across four hypotheses and AI incremental comparisons; sector and pre-event factor exposures; no claim if fewer than 30 independent date clusters or missing coverage.",
+    "baseline": "Same eligible universe, equal-weight signed event direction versus deterministic economic score versus frozen AI extraction; compare paired net returns; report exclusions against full event universe.",
+    "gates": "Require original public timestamp, historical issuer/security mapping, contemporaneous inputs, adjusted prices and delisting coverage; reject missing evidence. Preserve lobbying retired and sector momentum failed."
+  },
+  "tariff_source": "https://www.globallinkages.org/datasets/tirade",
+  "tariff_metadata": {
+    "rows": 798,
+    "measures": 365,
+    "source_records": 683,
+    "minute_timed": 535,
+    "release": "2026-12-07"
+  },
+  "limitations": "No raw tariff CSV or market returns inspected; no prior protocol reconciliation beyond branch head; proposed supplemental hypotheses must not replace earlier locked tests.",
+  "executed_metadata_checks": {
+    "duplicate_statement_fraction": 0.5426065162907269,
+    "minute_coverage": 0.7833089311859444,
+    "all_four_hypotheses": true,
+    "holdout_not_accessed": true
+  }
+}

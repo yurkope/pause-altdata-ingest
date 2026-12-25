@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-22",
+  "parent_inspected": "63b8d379dd627c693d6b06220009d11458938446",
+  "method": "Manual extraction of issuer wire timestamps and FDA decision dates; SEC indexed exhibits corroborate issuer. JS checks executed on extracted records. Wire timestamp establishes documented public availability, not earliest disclosure. Minute precision; seconds normalized.",
+  "universe_source": "https://www.fda.gov/drugs/drug-approvals-and-databases/compilation-cder-new-molecular-entity-nme-drug-and-new-biologic-approvals",
+  "results": [
+    {
+      "product": "Amtagvi",
+      "ticker": "IOVA",
+      "cik": "1425205",
+      "decision": "2024-02-16",
+      "published": "2024-02-16T15:19:00-05:00",
+      "wire": "https://www.globenewswire.com/news-release/2024/02/16/2830923/0/en/iovance-s-amtagvi-lifileucel-receives-u-s-fda-accelerated-approval-for-advanced-melanoma.html",
+      "fda": "https://www.fda.gov/drugs/cancer-approvals/fda-grants-accelerated-approval-lifileucel-unresectable-or-metastatic-melanoma",
+      "sec": "https://www.sec.gov/Archives/edgar/data/1425205/000110465924025082/tm246580d1_ex99-1.htm",
+      "utc": "2024-02-16T20:19:00.000Z",
+      "clock_valid": true,
+      "first_disclosure_proven": false,
+      "price_verified": false,
+      "delisting_verified": false,
+      "eligible": false
+    },
+    {
+      "product": "Aucatzyl",
+      "ticker": "AUTL",
+      "cik": "1730463",
+      "decision": "2024-11-08",
+      "published": "2024-11-08T16:23:00-05:00",
+      "wire": "https://www.globenewswire.com/news-release/2024/11/08/2977884/0/en/index.html",
+      "fda": "https://www.fda.gov/media/183464/download",
+      "sec": "https://www.sec.gov/Archives/edgar/data/1730463/000173046324000129/autl-20241108.htm",
+      "utc": "2024-11-08T21:23:00.000Z",
+      "clock_valid": true,
+      "first_disclosure_proven": false,
+      "price_verified": false,
+      "delisting_verified": false,
+      "eligible": false
+    }
+  ],
+  "tests": {
+    "unique": true,
+    "clock": true,
+    "fail_closed": true
+  },
+  "limitations": "Selected diagnostic cases, no price or delisting coverage, no completeness, no returns accessed, SEC bulk access isolated but not resolved."
+}

@@ -1,0 +1,27 @@
+name: Quant lead 13F feasibility
+on:
+  workflow_dispatch:
+  push:
+    branches: [vibe-lda-ingestion]
+    paths:
+      - research/quant/lead_13f_feasibility.py
+      - .github/workflows/quant-lead-13f-feasibility.yml
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python research/quant/lead_13f_feasibility.py
+        env:
+          SEC_USER_AGENT: "Quant research github.com/yurkope/pause-altdata-ingest"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quant-13f-audit
+          path: quant_13f_audit.json
+          if-no-files-found: error

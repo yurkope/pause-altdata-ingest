@@ -1,0 +1,48 @@
+{
+  "source": "https://www.cms.gov/medicare/payment/fee-schedules/physician/federal-regulation-notices",
+  "inspected_head": "1bbed8cc4bb63e9fc051e7d44a24912e97fb735a",
+  "rows": [
+    {
+      "year": "2023",
+      "display": "2022-11-01",
+      "publication": "2022-11-18",
+      "lag_days": 17,
+      "eligible": false
+    },
+    {
+      "year": "2024",
+      "display": "2023-11-02",
+      "publication": "2023-11-16",
+      "lag_days": 14,
+      "eligible": false
+    },
+    {
+      "year": "2025",
+      "display": "2024-11-01",
+      "publication": "2024-12-09",
+      "lag_days": 38,
+      "eligible": false
+    },
+    {
+      "year": "2026",
+      "display": "2025-10-31",
+      "publication": "2025-11-05",
+      "lag_days": 5,
+      "eligible": false
+    },
+    {
+      "year": "2027",
+      "display": "2026-11-04",
+      "publication": "2026-11-09",
+      "lag_days": 5,
+      "eligible": false
+    }
+  ],
+  "checks": {
+    "all_display_precedes_publication": true,
+    "unique_years": true,
+    "fail_closed": true
+  },
+  "hypothesis": "Positive final-versus-proposed reimbursement surprise times pre-event issuer Medicare exposure predicts positive next-session-close to 20-session net excess return. Long-only positive scores; compare against unweighted positive surprise and sector benchmark; 25bp per side; development 2010-2017, holdout 2018-2025; 2026 diagnostic only. No returns inspected. Cluster by rule release, Holm across event families; require verified issuer universe, delistings, contemporaneous code-level exposure, adjusted prices, factor controls and earliest release evidence. Missing inputs reject. Annual PFS alone too few independent clusters; expand prespecified payment systems only in separate registration.",
+  "limitations": "Manual transcription of five official dates; no exact timestamps, exposure or returns; not independent market reproduction. Prior lobbying and sector momentum remain retired."
+}

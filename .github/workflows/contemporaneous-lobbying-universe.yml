@@ -1,0 +1,174 @@
+name: Contemporaneous lobbying universe backtest
+on:
+  workflow_dispatch:
+  push:
+    branches: [vibe-lda-ingestion]
+    paths:
+      - .github/workflows/contemporaneous-lobbying-universe.yml
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: quant
+          POSTGRES_PASSWORD: quant
+          POSTGRES_DB: quant
+        ports:
+          - 5432:5432
+        options: --health-cmd "pg_isready -U quant -d quant" --health-interval 10s --health-timeout 5s --health-retries 5
+    env:
+      PGPASSWORD: quant
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install psycopg2-binary pandas numpy scipy yfinance python-dotenv
+      - uses: actions/download-artifact@v4
+        with:
+          name: historical-lda-2023-db-snapshot
+          path: /tmp/s23
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 44022333699
+      - uses: actions/download-artifact@v4
+        with:
+          name: historical-lda-2023-reconciliation
+          path: /tmp/q23
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 44022333699
+      - uses: actions/download-artifact@v4
+        with:
+          name: historical-lda-2024-db-snapshot
+          path: /tmp/s24
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 43155997811
+      - uses: actions/download-artifact@v4
+        with:
+          name: historical-quant-2024-scored
+          path: /tmp/q24
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 43166862991
+      - name: Restore frozen historical databases
+        run: |
+          createdb -h localhost -U quant q23
+          createdb -h localhost -U quant q24
+          pg_restore -h localhost -U quant -d q23 --no-owner /tmp/s23/historical_lda_2023.dump
+          pg_restore -h localhost -U quant -d q24 --no-owner /tmp/s24/historical_lda_2024.dump
+      - name: Export contemporaneous client-policy evidence
+        run: |
+          DATABASE_URL=postgresql://quant:quant@localhost:5432/q23 python signals/export_historical_client_policy_exposure.py --year 2023 --bill-evidence /tmp/q23/historical_bill_policy_evidence_2023.csv --output /tmp/exposure_2023.csv
+          DATABASE_URL=postgresql://quant:quant@localhost:5432/q24 python signals/export_historical_client_policy_exposure.py --year 2024 --bill-evidence /tmp/q24/historical_bill_policy_evidence_2024.csv --output /tmp/exposure_2024.csv
+      - name: Export filing-date eligible exposure sensitivity
+        run: |
+          set -euo pipefail
+          DATABASE_URL=postgresql://quant:quant@localhost:5432/q23 python signals/export_historical_client_policy_exposure.py --year 2023 --bill-evidence /tmp/q23/historical_bill_policy_evidence_2023.csv --asof-entry --output /tmp/exposure_pit_2023.csv
+          DATABASE_URL=postgresql://quant:quant@localhost:5432/q24 python signals/export_historical_client_policy_exposure.py --year 2024 --bill-evidence /tmp/q24/historical_bill_policy_evidence_2024.csv --asof-entry --output /tmp/exposure_pit_2024.csv
+      - name: Freeze deterministic SEC identity source
+        run: |
+          curl -fL -A 'Quant research contact research@example.com' https://www.sec.gov/files/company_tickers.json -o /tmp/sec_company_tickers.json
+          test -s /tmp/sec_company_tickers.json
+      - name: Freeze one common adjusted-close panel
+        run: |
+          set -euo pipefail
+          python signals/build_frozen_investment_prices.py --map signals/congress_trade_policy_exposure_map_v1.csv --sec /tmp/sec_company_tickers.json --exposure /tmp/exposure_2023.csv --exposure /tmp/exposure_2024.csv --out /tmp/frozen_adjusted_close.csv
+          test -s /tmp/frozen_adjusted_close.csv
+      - name: Audit historical filing availability
+        run: |
+          set -euo pipefail
+          DATABASE_URL=postgresql://quant:quant@localhost:5432/q23 python signals/audit_historical_filing_availability.py --year 2023 --output /tmp/filing_availability_2023.csv
+          DATABASE_URL=postgresql://quant:quant@localhost:5432/q24 python signals/audit_historical_filing_availability.py --year 2024 --output /tmp/filing_availability_2024.csv
+      - name: Audit pressure-score point-in-time eligibility (fail closed)
+        run: |
+          set -euo pipefail
+          python signals/audit_pressure_score_pit_gate.py --scores /tmp/q23/historical_quant_pressure_2023.csv --scores /tmp/q24/historical_quant_pressure_2024.csv --filing-audit /tmp/filing_availability_2023.csv --filing-audit /tmp/filing_availability_2024.csv --out /tmp/pressure_score_pit_gate.csv | tee /tmp/pressure_score_pit_gate.log
+          test -s /tmp/pressure_score_pit_gate.csv
+      - name: Reconstruct filing-cutoff historical scores
+        run: |
+          set -euo pipefail
+          DATABASE_URL=postgresql://quant:quant@localhost:5432/q23 python signals/score_historical_quant.py --year 2023 --asof-entry --bill-evidence /tmp/q23/historical_bill_policy_evidence_2023.csv --output /tmp/pressure_pit_2023.csv --audit-output /tmp/pressure_pit_audit_2023.csv
+          DATABASE_URL=postgresql://quant:quant@localhost:5432/q24 python signals/score_historical_quant.py --year 2024 --asof-entry --bill-evidence /tmp/q24/historical_bill_policy_evidence_2024.csv --output /tmp/pressure_pit_2024.csv --audit-output /tmp/pressure_pit_audit_2024.csv
+      - name: Compare frozen signal with publication-cutoff score sensitivity
+        run: |
+          set -euo pipefail
+          python signals/backtest_contemporaneous_lobbying_universe.py --policy-map signals/congress_trade_policy_exposure_map_v1.csv --universe evidence --exposure /tmp/exposure_pit_2023.csv --exposure /tmp/exposure_pit_2024.csv --scores /tmp/pressure_pit_2023.csv --scores /tmp/pressure_pit_2024.csv --sec /tmp/sec_company_tickers.json --prices /tmp/frozen_adjusted_close.csv --coverage-out /tmp/pressure_pit_coverage.csv --out /tmp/pressure_pit_returns.csv | tee /tmp/pressure_pit_returns.log
+          test -s /tmp/pressure_pit_returns.csv
+      - name: Run contemporaneous-universe test
+        run: |
+          set -o pipefail
+          python signals/backtest_contemporaneous_lobbying_universe.py --exposure /tmp/exposure_2023.csv --exposure /tmp/exposure_2024.csv --scores /tmp/q23/historical_quant_pressure_2023.csv --scores /tmp/q24/historical_quant_pressure_2024.csv --sec /tmp/sec_company_tickers.json --prices /tmp/frozen_adjusted_close.csv --out /tmp/contemporaneous_universe_result.csv | tee /tmp/contemporaneous_universe.log
+          test -s /tmp/contemporaneous_universe_result.csv
+          grep -q mean_90d_excess /tmp/contemporaneous_universe.log
+      - name: Filing-date eligible company-exposure sensitivity
+        run: |
+          set -euo pipefail
+          python signals/backtest_contemporaneous_lobbying_universe.py --exposure /tmp/exposure_pit_2023.csv --exposure /tmp/exposure_pit_2024.csv --scores /tmp/q23/historical_quant_pressure_2023.csv --scores /tmp/q24/historical_quant_pressure_2024.csv --sec /tmp/sec_company_tickers.json --prices /tmp/frozen_adjusted_close.csv --out /tmp/pit_exposure_sensitivity_result.csv | tee /tmp/pit_exposure_sensitivity.log
+          test -s /tmp/pit_exposure_sensitivity_result.csv
+          grep -q mean_90d_excess /tmp/pit_exposure_sensitivity.log
+      - name: Controlled 14-policy six-quarter comparison
+        run: |
+          set -euo pipefail
+          for mode in curated evidence; do
+            python signals/backtest_contemporaneous_lobbying_universe.py --policy-map signals/congress_trade_policy_exposure_map_v1.csv --universe "$mode" --exposure /tmp/exposure_2023.csv --exposure /tmp/exposure_2024.csv --scores /tmp/q23/historical_quant_pressure_2023.csv --scores /tmp/q24/historical_quant_pressure_2024.csv --sec /tmp/sec_company_tickers.json --prices /tmp/frozen_adjusted_close.csv --coverage-out "/tmp/controlled_${mode}_coverage.csv" --out "/tmp/controlled_${mode}.csv" | tee "/tmp/controlled_${mode}.log"
+            test -s "/tmp/controlled_${mode}.csv"
+          done
+          python signals/backtest_contemporaneous_lobbying_universe.py --policy-map signals/congress_trade_policy_exposure_map_v1.csv --universe evidence --exposure /tmp/exposure_pit_2023.csv --exposure /tmp/exposure_pit_2024.csv --scores /tmp/q23/historical_quant_pressure_2023.csv --scores /tmp/q24/historical_quant_pressure_2024.csv --sec /tmp/sec_company_tickers.json --prices /tmp/frozen_adjusted_close.csv --coverage-out /tmp/controlled_evidence_asof_coverage.csv --out /tmp/controlled_evidence_asof.csv | tee /tmp/controlled_evidence_asof.log
+          test -s /tmp/controlled_evidence_asof.csv
+      - name: Attribute curated-versus-evidence return gap
+        run: |
+          set -euo pipefail
+          python signals/audit_controlled_universe_returns.py --curated /tmp/controlled_curated.csv --evidence /tmp/controlled_evidence.csv --asof /tmp/controlled_evidence_asof.csv --out /tmp/controlled_return_attribution.csv | tee /tmp/controlled_return_attribution.log
+          test -s /tmp/controlled_return_attribution.csv
+      - name: Exact six-quarter robustness audit
+        run: |
+          set -euo pipefail
+          python signals/audit_small_sample_signal.py --portfolio curated=/tmp/controlled_curated.csv --portfolio historical=/tmp/controlled_evidence.csv --portfolio historical_asof=/tmp/controlled_evidence_asof.csv --out /tmp/small_sample_robustness.csv | tee /tmp/small_sample_robustness.log
+          test -s /tmp/small_sample_robustness.csv
+      - name: Decompose policy and company universe membership
+        run: |
+          set -euo pipefail
+          python signals/decompose_investment_universes.py --map signals/congress_trade_policy_exposure_map_v1.csv --sec /tmp/sec_company_tickers.json --exposure /tmp/exposure_2023.csv --exposure /tmp/exposure_2024.csv --scores /tmp/q23/historical_quant_pressure_2023.csv --scores /tmp/q24/historical_quant_pressure_2024.csv --result /tmp/contemporaneous_universe_result.csv --out /tmp/universe_decomposition.csv
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: contemporaneous-lobbying-universe-2023-2024
+          path: |
+            /tmp/exposure_2023.csv
+            /tmp/exposure_2024.csv
+            /tmp/contemporaneous_universe_result.csv
+            /tmp/contemporaneous_universe.log
+            /tmp/filing_availability_2023.csv
+            /tmp/filing_availability_2024.csv
+            /tmp/pressure_score_pit_gate.csv
+            /tmp/pressure_score_pit_gate.log
+            /tmp/pressure_pit_2023.csv
+            /tmp/pressure_pit_2024.csv
+            /tmp/pressure_pit_audit_2023.csv
+            /tmp/pressure_pit_audit_2024.csv
+            /tmp/pressure_pit_coverage.csv
+            /tmp/pressure_pit_returns.csv
+            /tmp/pressure_pit_returns.log
+            /tmp/universe_decomposition.csv
+            /tmp/exposure_pit_2023.csv
+            /tmp/exposure_pit_2024.csv
+            /tmp/pit_exposure_sensitivity_result.csv
+            /tmp/pit_exposure_sensitivity.log
+            /tmp/controlled_curated.csv
+            /tmp/controlled_curated.log
+            /tmp/controlled_evidence.csv
+            /tmp/controlled_evidence.log
+            /tmp/controlled_evidence_asof.csv
+            /tmp/controlled_evidence_asof.log
+            /tmp/controlled_curated_coverage.csv
+            /tmp/controlled_evidence_coverage.csv
+            /tmp/controlled_evidence_asof_coverage.csv
+            /tmp/controlled_return_attribution.csv
+            /tmp/controlled_return_attribution.log
+            /tmp/small_sample_robustness.csv
+            /tmp/small_sample_robustness.log
+            /tmp/frozen_adjusted_close.csv
+            /tmp/sec_company_tickers.json
+          retention-days: 30
+# rerun after year alias fix
+# rerun frozen high-precision identity rule

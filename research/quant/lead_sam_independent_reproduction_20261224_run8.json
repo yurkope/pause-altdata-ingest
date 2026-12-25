@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-24",
+  "source_commit": "e4f0a8a6980e571d8fae6201cdc78c0244a71d81",
+  "source_blob": "faba43893ee329827ca7cf6b62e1d82fdc67ec16",
+  "rows": [
+    {
+      "id": "FDABAA-26-00123_Award",
+      "lag": 8,
+      "eligible": false,
+      "ceiling": 120774129
+    },
+    {
+      "id": "75F40216D00022",
+      "lag": 1,
+      "eligible": false,
+      "ceiling": 14500000
+    },
+    {
+      "id": "75F40126C00174",
+      "lag": 0,
+      "eligible": false,
+      "ceiling": 778669
+    }
+  ],
+  "checks": {
+    "lags_match": true,
+    "eligible_match": true,
+    "unique": true
+  },
+  "eligible_count": 0,
+  "ceiling_total": 136052798,
+  "method": "Independent JS recomputation from archived inputs; not original notice verification or market test. Calendar date difference, not elapsed hours. No holdout returns accessed."
+}
