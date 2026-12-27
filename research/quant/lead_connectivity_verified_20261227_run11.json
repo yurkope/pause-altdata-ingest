@@ -1,0 +1,22 @@
+{
+  "run_id": 52059536342,
+  "job_id": 160969118607,
+  "source_commit": "c7c7d466d15943c9e155d6480cabf70f814c9e81",
+  "checks": "Parsed actual job log JSON; two HTTP 200 responses, positive byte counts and valid SHA256 syntax",
+  "rows": [
+    {
+      "url": "https://api.fda.gov/drug/drugsfda.json?limit=1",
+      "status": 200,
+      "bytes": 1259,
+      "sha256": "93cf21482c0e250e7ca0e9a60173fd214d99b6431b6ee68781833d904d6ab1f1"
+    },
+    {
+      "url": "https://api.usaspending.gov/api/v2/references/toptier_agencies/",
+      "status": 200,
+      "bytes": 53067,
+      "sha256": "7b8ac89f6097cc7072ce17fadd03dcf58c0b763eb9cc00dac79bb54d0706cda2"
+    }
+  ],
+  "artifacts": 0,
+  "limitations": "Raw bytes not archived; hashes not independently recomputed; no historical events or returns validated."
+}
