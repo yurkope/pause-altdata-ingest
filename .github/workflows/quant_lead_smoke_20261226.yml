@@ -1,0 +1,33 @@
+name: Quant lead public connectivity smoke 20261226
+on:
+  push:
+    branches: [vibe-lda-ingestion]
+    paths: ['.github/workflows/quant_lead_smoke_20261226.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Probe public endpoints without credentials
+        shell: bash
+        run: |
+          python - <<'PY'
+          import urllib.request, json, hashlib
+          urls = [
+              "https://api.fda.gov/drug/drugsfda.json?limit=1",
+              "https://api.usaspending.gov/api/v2/references/toptier_agencies/"
+          ]
+          results = []
+          for url in urls:
+              try:
+                  with urllib.request.urlopen(url, timeout=15) as response:
+                      raw = response.read()
+                      json.loads(raw)
+                      results.append(dict(url=url,status=response.status,bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest()))
+              except Exception as exc:
+                  results.append(dict(url=url,error=repr(exc)))
+          print(json.dumps(results, indent=2))
+          assert all(r.get("status")==200 for r in results), "Connectivity gate failed"
+          PY
