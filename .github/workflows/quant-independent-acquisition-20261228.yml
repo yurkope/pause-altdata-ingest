@@ -1,0 +1,54 @@
+name: Quant independent acquisition 20261228
+on:
+  push:
+    branches: [vibe-lda-ingestion]
+    paths: ['.github/workflows/quant-independent-acquisition-20261228.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+    steps:
+      - name: Acquire and reconcile diagnostic samples
+        shell: bash
+        run: |
+          mkdir -p evidence
+          python - <<'PY'
+          import urllib.request as u, json, hashlib, datetime, os, pathlib
+          p=pathlib.Path('evidence')
+          manifest={'classification':'diagnostic_only','sec_user_agent_present':bool(os.getenv('SEC_USER_AGENT','').strip()),'sources':{},'eligible_events':0,'blockers':['original public timestamps','historical issuer mapping','event completeness','adjusted prices','delisting coverage']}
+          sources=[
+            ('fda','https://api.fda.gov/drug/drugsfda.json?search=submissions.submission_status_date:%5B20190101+TO+20191231%5D&limit=100',None),
+            ('awards','https://api.usaspending.gov/api/v2/search/spending_by_award/',{'filters':{'time_period':[{'start_date':'2019-01-01','end_date':'2019-01-31'}],'award_type_codes':['A','B','C','D']},'fields':['Award ID','Recipient Name','Award Amount','Start Date','Awarding Agency'],'page':1,'limit':100,'sort':'Award Amount','order':'desc','subawards':False}),
+            ('spy','https://query1.finance.yahoo.com/v8/finance/chart/SPY?period1=1546300800&period2=1551398400&interval=1d',None)]
+          for name,url,body in sources:
+            row={'url':url,'request_body':body,'retrieved_utc':datetime.datetime.now(datetime.timezone.utc).isoformat()}
+            manifest['sources'][name]=row
+            try:
+              req=u.Request(url,data=json.dumps(body).encode() if body else None,headers={'User-Agent':'Mozilla/5.0','Content-Type':'application/json'})
+              with u.urlopen(req,timeout=45) as res:
+                raw=res.read(20000000); row['status']=res.status
+              f=p/(name+'.json'); f.write_bytes(raw)
+              row.update(bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest())
+              assert hashlib.sha256(f.read_bytes()).hexdigest()==row['sha256']
+              d=json.loads(raw)
+              if name=='spy':
+                x=d['chart']['result'][0]; a=x['indicators']['adjclose'][0]['adjclose']; assert len(a)==len(x['timestamp']); row['adjusted_nonnull']=sum(v is not None for v in a)
+              else:
+                row['records']=len(d['results']); assert row['records']>0
+            except Exception as e:
+              row['error']=type(e).__name__+': '+str(e)
+          (p/'manifest.json').write_text(json.dumps(manifest,indent=2))
+          print(json.dumps(manifest))
+          assert all('error' not in v for v in manifest['sources'].values()), 'acquisition incomplete'
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quant-independent-20261228
+          path: evidence/
+          retention-days: 7
