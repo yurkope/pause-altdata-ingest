@@ -1,0 +1,26 @@
+{
+  "classification": "diagnostic_only",
+  "artifact_id": 18045095505,
+  "archive_sha256": "26327023df222503e6936447a4b3734d004bf57baf6e95ddb87a6b1227450180",
+  "source_hashes_pass": 3,
+  "spy": {
+    "rows": 40,
+    "unique_dates": 40,
+    "first": "2019-01-02",
+    "last": "2019-02-28",
+    "first_adjusted": 222.52606201171875,
+    "last_adjusted": 247.8757781982422,
+    "endpoint_return": 0.11391796519181852,
+    "adjustment_ratio_min": 0.8894636951168794,
+    "adjustment_ratio_max": 0.889464137407228,
+    "positive_finite_raw_and_adjusted": true
+  },
+  "eligible_events": 0,
+  "sec_user_agent_present_in_prior_runner": false,
+  "limitations": [
+    "single vendor benchmark only",
+    "no issuer returns or delisting coverage",
+    "no original public timestamps",
+    "no new remote acquisition"
+  ]
+}
