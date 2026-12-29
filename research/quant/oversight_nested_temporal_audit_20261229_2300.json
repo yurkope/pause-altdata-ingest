@@ -1,0 +1,28 @@
+{
+  "classification": "diagnostic_only",
+  "artifact_id": 18045095505,
+  "inspected_head": "a829ed35677084467d41e688a18ce2920741e9b9",
+  "execution": "Python zipfile/json/hashlib audit of actual archived source bytes",
+  "source_hashes_pass": 3,
+  "fda": {
+    "applications_sampled": 100,
+    "applications_reported_by_api": 3583,
+    "nested_submissions": 1336,
+    "post_2019_nested_submissions": 280,
+    "original_2019_approvals": 30,
+    "unique_original_approval_applications": 30
+  },
+  "contracts": {
+    "summaries": 100,
+    "rows_with_federal_action_obligation_field": 0,
+    "has_next_page": true
+  },
+  "eligible_events": 0,
+  "limitations": [
+    "FDA application-level payload contains future submissions; never expose full payload to historical AI scoring",
+    "No original public timestamps or point-in-time issuer financials",
+    "No transaction-level obligation field",
+    "No issuer returns",
+    "No model execution or evidence gate regression tests"
+  ]
+}
