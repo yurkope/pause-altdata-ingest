@@ -1,0 +1,29 @@
+{
+  "classification": "diagnostic_only",
+  "source_commit": "8c1b148f78723eb92ec1c8989ee3cc465381b609",
+  "run_id": 52280668830,
+  "artifact_id": 18045095505,
+  "archive_sha256": "26327023df222503e6936447a4b3734d004bf57baf6e95ddb87a6b1227450180",
+  "source_hashes_match": {
+    "fda": true,
+    "awards": true,
+    "spy": true
+  },
+  "fda": {
+    "applications": 100,
+    "unique_2019_submission_keys": 138,
+    "supplemental_approved": 107,
+    "original_approved": 30,
+    "original_tentative": 1
+  },
+  "awards": {
+    "summary_rows": 100,
+    "january_2019_start_dates": 0,
+    "earliest_start_year": 1978,
+    "latest_start_year": 2018,
+    "reason": "Award-level summaries overlapping query period are not transaction-level award events; amounts and dates cannot establish historical public availability."
+  },
+  "sec_user_agent_present": false,
+  "eligible_events": 0,
+  "required_next": "Transaction-level action dates and original public release evidence; historical issuer and adjusted price/delisting reconciliation."
+}

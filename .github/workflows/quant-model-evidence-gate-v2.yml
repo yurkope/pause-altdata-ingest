@@ -1,0 +1,24 @@
+name: Quant model evidence gate v2
+on:
+  push:
+    branches: [vibe-lda-ingestion]
+    paths:
+      - '.github/workflows/quant-model-evidence-gate-v2.yml'
+      - 'research/quant/model_event_evidence_gate_v2.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fixture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -o pipefail
+          mkdir -p evidence
+          python research/quant/model_event_evidence_gate_v2.py | tee evidence/result.json
+          sha256sum research/quant/model_event_evidence_gate_v2.py research/quant/model_event_impact_v1.py > evidence/source.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quant-model-evidence-gate-v2
+          path: evidence/

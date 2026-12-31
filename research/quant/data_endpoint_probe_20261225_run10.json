@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-25",
+  "inspected_head": "125acf66aee39be31936485a9879305074a70c41",
+  "method": "Python requests GET, 8 second timeout, concurrent, no credentials; local research runtime",
+  "probes": [
+    {
+      "url": "https://api.fda.gov/drug/drugsfda.json?limit=1",
+      "result": "NameResolutionError: [Errno -3] Temporary failure in name resolution",
+      "http_status": null,
+      "records": 0
+    },
+    {
+      "url": "https://data.sec.gov/submissions/CIK0000886744.json",
+      "result": "NameResolutionError: [Errno -3] Temporary failure in name resolution",
+      "http_status": null,
+      "records": 0
+    },
+    {
+      "url": "https://api.usaspending.gov/api/v2/references/toptier_agencies/",
+      "result": "NameResolutionError: [Errno -3] Temporary failure in name resolution",
+      "http_status": null,
+      "records": 0
+    },
+    {
+      "url": "https://api.fda.gov/other/historicaldocument.json?search=doc_type:pr&limit=1",
+      "result": "NameResolutionError: [Errno -3] Temporary failure in name resolution",
+      "http_status": null,
+      "records": 0
+    }
+  ],
+  "conclusion": "Shared runtime DNS failure; cannot infer SEC-specific denial or endpoint availability. Isolate SEC-dependent enrichment; no eligibility without evidence.",
+  "eligible_count": 0,
+  "market_tests": 0,
+  "holdout_access": false
+}

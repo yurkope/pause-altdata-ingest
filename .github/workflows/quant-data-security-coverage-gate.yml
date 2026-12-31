@@ -1,0 +1,23 @@
+name: Quant data security coverage gate
+on:
+  workflow_dispatch:
+  push:
+    branches: [vibe-lda-ingestion]
+    paths: ['research/quant/data_security_coverage_gate.py', '.github/workflows/quant-data-security-coverage-gate.yml']
+permissions:
+  contents: read
+jobs:
+  fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python research/quant/data_security_coverage_gate.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quant-data-security-coverage-gate
+          path: quant_data_coverage/

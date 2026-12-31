@@ -1,0 +1,57 @@
+name: Quant data openFDA candidate inventory v2
+on:
+  push:
+    branches: [vibe-lda-ingestion]
+    paths: ['.github/workflows/quant-data-openfda-candidate-v2.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          mkdir -p evidence
+          python3 - <<'PY'
+          import urllib.request, json, zipfile, io, hashlib, datetime, pathlib, csv
+          p=pathlib.Path('evidence')
+          url='https://download.open.fda.gov/drug/drugsfda/drug-drugsfda-0001-of-0001.json.zip'
+          report={'url':url,'retrieved_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'eligible':0,'sec_dependency':False}
+          try:
+              with urllib.request.urlopen(url,timeout=60) as r:
+                  raw=r.read(50000001)
+              assert len(raw)<=50000000
+              (p/'source.zip').write_bytes(raw)
+              report['sha256']=hashlib.sha256(raw).hexdigest()
+              with zipfile.ZipFile(io.BytesIO(raw)) as z:
+                  names=[n for n in z.namelist() if n.endswith('.json')]
+                  assert len(names)==1
+                  data=json.loads(z.read(names[0]))
+              rows=data['results']
+              report['applications']=len(rows)
+              report['meta']=data.get('meta')
+              count=0
+              with (p/'candidates.csv').open('w',newline='') as f:
+                  w=csv.writer(f)
+                  w.writerow(['application','submission_type','submission_number','decision_date','status','snapshot_sponsor','public_release_at','historical_issuer','eligible'])
+                  for a in rows:
+                      for s in a.get('submissions',[]):
+                          w.writerow([a.get('application_number'),s.get('submission_type'),s.get('submission_number'),s.get('submission_status_date'),s.get('submission_status'),a.get('sponsor_name'),'','',False])
+                          count+=1
+              report['submissions']=count
+              assert count>0
+              report['status']='candidate_only'
+          except Exception as e:
+              report['status']='failed'
+              report['error']=repr(e)
+          finally:
+              (p/'report.json').write_text(json.dumps(report,indent=2))
+              print(json.dumps(report))
+          assert report['status']=='candidate_only'
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quant-data-openfda-candidate-v2
+          path: evidence/

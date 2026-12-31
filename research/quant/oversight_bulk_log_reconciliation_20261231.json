@@ -1,0 +1,18 @@
+{
+  "source": "https://download.open.fda.gov/drug/drugsfda/drug-drugsfda-0001-of-0001.json.zip",
+  "sha256": "6bed7c614b2743cacedb7c280e90208004100c9d4fdc8536dd16afe2f118c4bf",
+  "bytes": 9481366,
+  "retrieved_utc": "2026-12-30T22:54:24.838825+00:00",
+  "applications": 29550,
+  "events_2019": 5226,
+  "unique_keys": 5226,
+  "sec_present": false,
+  "publication_verified": 0,
+  "eligible": 0,
+  "classification": "diagnostic only",
+  "run_id": 52857012645,
+  "job_id": 163628759249,
+  "independent_log_assertions": "passed",
+  "raw_bytes_independently_verified": false,
+  "artifact_count": 0
+}

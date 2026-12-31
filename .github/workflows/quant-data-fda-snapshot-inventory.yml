@@ -1,0 +1,21 @@
+name: Quant FDA snapshot inventory
+on:
+  push:
+    branches: [vibe-lda-ingestion]
+    paths: ['.github/workflows/quant-data-fda-snapshot-inventory.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python research/quant/data_fda_snapshot_inventory.py --live
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fda-snapshot-inventory
+          path: event_fda_inventory/
+          retention-days: 30

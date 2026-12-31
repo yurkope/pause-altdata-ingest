@@ -1,0 +1,44 @@
+name: Quant economic provenance adversarial audit v1
+on:
+  push:
+    branches: [vibe-lda-ingestion]
+    paths: ['.github/workflows/quant-economic-provenance-audit-v1.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p evidence
+          python3 - <<'PY'
+          import sys,json,pathlib,hashlib
+          sys.path.insert(0,'research/quant')
+          import model_event_impact_v1 as m
+          row=dict(public_at="2020-01-02T15:00:00+00:00",financial_available_at="2019-12-01T00:00:00+00:00",estimate_available_at="2020-01-02T15:00:00+00:00",source="fixture",financial_source="fixture",estimate_source="fixture",issuer_id="fictional",mapping_verified=True,event_type="FDA",incremental_annual_revenue=100,margin=.2,trailing_revenue=1000,baseline_sign=1)
+          cases={
+            'missing_ai_model_version':row,
+            'missing_archived_excerpt':dict(row,ai_model_version='fixture'),
+            'boolean_revenue':dict(row,incremental_annual_revenue=True),
+            'whitespace_source':dict(row,source=' '),
+            'future_financial':dict(row,financial_available_at='2021-01-01T00:00:00+00:00'),
+            'unverified_mapping':dict(row,mapping_verified=False)
+          }
+          results={}
+          for name,case in cases.items():
+              try: results[name]={'accepted':True,'score':m.score(case)}
+              except (ValueError,TypeError) as e: results[name]={'accepted':False,'error':str(e)}
+          report={'label':'SYNTHETIC_ADVERSARIAL_NOT_MARKET_EVIDENCE','original_selftest':m.selftest(),'cases':results,'source_sha256':hashlib.sha256(pathlib.Path(m.__file__).read_bytes()).hexdigest(),'market_rows':0,'investment_eligible':False}
+          pathlib.Path('evidence/report.json').write_text(json.dumps(report,indent=2))
+          print(json.dumps(report))
+          assert not results['future_financial']['accepted']
+          assert not results['unverified_mapping']['accepted']
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quant-economic-provenance-audit-v1
+          path: evidence/

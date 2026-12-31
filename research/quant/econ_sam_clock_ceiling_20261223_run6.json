@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-23",
+  "inspected_head": "ae0b20cf3690e98c39a61c7c2bf34581e572944c",
+  "rows": [
+    {
+      "id": "FDABAA-26-00123_Award",
+      "award": "2026-09-30",
+      "published": "2026-10-08T14:29:00-04:00",
+      "ceiling": 120774129,
+      "issuer": null,
+      "source": "https://sam.gov/opp/572eca56bbbe4deb895f8a4bdbc8d8a1/view",
+      "calendar_day_lag": 8,
+      "incremental_revenue": null,
+      "margin": null,
+      "eligible": false
+    },
+    {
+      "id": "75F40216D00022",
+      "award": "2026-09-15",
+      "published": "2026-09-16T11:14:00-04:00",
+      "ceiling": 14500000,
+      "issuer": null,
+      "source": "https://sam.gov/opp/ff47f8980a3f48399b39aa06fbf05e32/view",
+      "calendar_day_lag": 1,
+      "incremental_revenue": null,
+      "margin": null,
+      "eligible": false
+    },
+    {
+      "id": "75F40126C00174",
+      "award": "2026-09-17",
+      "published": "2026-09-17T10:53:00-04:00",
+      "ceiling": 778669,
+      "issuer": null,
+      "source": "https://sam.gov/opp/4ea856a0b1244e53bde177f3b768b4dd/view",
+      "calendar_day_lag": 0,
+      "incremental_revenue": null,
+      "margin": null,
+      "eligible": false
+    }
+  ],
+  "checks": {
+    "unique": true,
+    "clock": true,
+    "missing_economics_excluded": true
+  },
+  "method": "Executed JS diagnostic on manually extracted original SAM notices; 2026 outside historical holdout; no returns inspected; not representative. Ceiling is not funded revenue. Publication is source-specific, not verified earliest public disclosure.",
+  "eligible_count": 0
+}
